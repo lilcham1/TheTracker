@@ -1,6 +1,6 @@
 # TheTracker
 
-A desktop match tracker for Dota 2, Deadlock, Counter-Strike 2, Overwatch, PUBG and Call of Duty. One Windows executable,
+A desktop match tracker for Dota 2, Deadlock, Counter-Strike 2, Overwatch, PUBG, Call of Duty and Valorant. One Windows executable,
 written in Go, with its interface drawn in the system's WebView2.
 
 ## What it does
@@ -93,13 +93,14 @@ pros' published settings with a source on every line. The game's own
 settings files are edited only while it's closed, every touched file is
 backed up first, and Restore puts the backup back.
 
-**Connection check and Game mode** – while a game runs (or for 20 s from
-Settings → Connection), pings the router and the nearest Valve relay once a
-second and gives a plain verdict: fine, home network, internet provider or
-line busy. It only reads. **Game mode**, if you turn it on (one Windows
-approval), registers scheduled tasks that cap background uploads (cloud sync,
-launchers, browsers) and prioritise the game during a match, and removes
-every rule it added when the match ends.
+**Connection check and Game mode** – whenever the app runs (or only while a
+game runs, if you switch "Always check my connection" off), pings the router
+and the nearest Valve relay once a second and gives a plain verdict: fine,
+home network, internet provider or line busy. It only reads. **Game mode**,
+if you set it up (one Windows approval), registers scheduled tasks that cap
+background uploads (cloud sync, launchers, browsers) and prioritise your
+games, either all the time the app runs or only during games ("Keep it on
+all the time"), and removes every rule it added when the app quits.
 
 **Compare** – a friend's public numbers next to yours for Dota 2, Deadlock
 and Overwatch: win rate, KDA, farm or damage, and the heroes you both play.
@@ -108,16 +109,23 @@ Search by name, or paste a Steam profile link or account id.
 **Share cards** – save your form, a CS2 match, a comparison or your week as
 a PNG in Documents\TheTracker.
 
-**Quick search** – Ctrl+K jumps to any page or hero. Ctrl+1–6 switch games,
+**Quick search** – Ctrl+K jumps to any page or hero. Ctrl+1–7 switch games,
 Ctrl+T opens Today.
 
 **Notifications** – optionally, a Windows notification when a Dota 2 or CS2
 match has been saved. Off by default; Settings, General.
 
-**Valorant is not supported.** Riot only allows match data through a
-production API key it grants per application after review, with each player
-signing in through Riot. Until this project holds such a key there is no
-legitimate way to read Valorant matches, and the app does not pretend to.
+**Valorant** – your rank, RR, peak and acts with an RR history, and every
+match with both scoreboards (ACS, ADR, headshots, KAST, first bloods and
+deaths, clutches, multi-kills, plants and defuses, utility) and a death log
+with the callout, whether you were traded and your nearest teammate. Each
+match gets a review against your own matches (impact, openings, first
+deaths, utility, untraded deaths, low KAST). Riot's own match API is open
+only to approved production apps, so matches and rank come from HenrikDev's
+community API through `convex/valorant.ts` (which holds its key, caches and
+keeps a stale copy when rate-limited), and names, pictures and map callouts
+from valorant-api.com. Every match read is kept, so history grows past the
+API's last ten.
 
 ## Signing in
 
@@ -128,8 +136,8 @@ before opening a session. That one sign-in links Dota 2 and Deadlock, names
 the leaderboard profile, and never involves a password or API key. If the
 cloud service is unreachable the app verifies the statement itself and
 everything except the shared leaderboard works. Overwatch is connected
-separately by BattleTag, and PUBG by your in-game name, since neither is a
-Steam account.
+separately by BattleTag, PUBG by your in-game name and Valorant by your Riot
+ID, since none of them is a Steam account.
 
 After changing anything in `convex/`, deploy it with `npx convex deploy`.
 
@@ -146,6 +154,8 @@ After changing anything in `convex/`, deploy it with `npx convex deploy`.
 | [PUBG API](https://developer.pubg.com) | PUBG stats, matches, ranked leaderboard | Official. Through `convex/pubg.ts`, which holds the key and caches the rate-limited calls. Match telemetry comes from PUBG's CDN with no key. |
 | Twitch API | Deadlock Live streams | Official, through `convex/twitch.ts`. Nothing about you is sent. |
 | Your own log | Call of Duty | Activision publishes no stats API; matches are the ones you log. |
+| [HenrikDev API](https://docs.henrikdev.xyz) | Valorant matches, rank and RR | Community-run. Through `convex/valorant.ts`, which holds the key, caches and keeps a stale copy when rate-limited. Riot's own match API is only for approved production apps. |
+| [valorant-api.com](https://valorant-api.com) | Valorant names, pictures and map callouts | Public, no key. |
 | Convex (optional account) | Sync and the shared leaderboard | Only if you sign in. `convex/` holds the server functions. |
 
 Nothing is scraped from any other tracker's site, and nothing is shown about

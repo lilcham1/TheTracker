@@ -5,7 +5,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working in this
 ## What this is
 
 **TheTracker** — a desktop match tracker for Dota 2, Deadlock, CS2,
-Overwatch, PUBG and Call of Duty, in
+Overwatch, PUBG, Call of Duty and Valorant, in
 `TheTracker/`. Written in **Go**: the backend is plain Go, the window shell is
 Wails v3 (WebView2, no CGO), and the interface is plain HTML/CSS/JS embedded
 in the exe. See `TheTracker/README.md` for the feature list, layout, build
@@ -54,8 +54,10 @@ Three sources, deliberately not blurred together:
 - **Overwatch** — meta and per-hero career in `overwatch_extra.go`; progress
   (snapshots of the totals, diffed into sessions) in `overwatch_progress.go`; the community OverFast API (`internal/core/overwatch.go`):
   career totals only, public profiles only.
-- **Valorant** — deliberately absent. It needs a Riot production API key
-  granted to this project; without one there is no legitimate source.
+- **Valorant** — since 2.12.0, matches and rank from HenrikDev's community
+  API through `convex/valorant.ts` (its key stays on the server), and names,
+  pictures and callouts from valorant-api.com. Riot's own match API is only
+  for approved production apps.
 - **Sign-in** — Steam OpenID only (`steamlogin.go`, verified server-side in
   `convex/auth.ts`). No email/password, no manual account linking.
 
