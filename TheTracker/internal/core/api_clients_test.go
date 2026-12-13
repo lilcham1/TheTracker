@@ -244,9 +244,14 @@ func TestBackfillOnlyFillsBlanksAndStopsAsking(t *testing.T) {
 		mk("stale", "2026-09-26T10:00:00.000Z", "unspecified"), // OpenDota will never have it
 		mk("tagged", "2026-10-03T10:00:00.000Z", "turbo"),      // the player's call
 		mk("garbled", "not a date", "unspecified"),
-	}, now)
+		mk("old-other", "2026-09-26T10:00:00.000Z", "other"), // an event, before Event existed?
+	}, now, false)
 	if len(got) != 1 || got[0] != "fresh" {
 		t.Fatalf("candidates = %v", got)
+	}
+	// The one-time recheck also looks at "other" matches of the last 30 days.
+	if got := backfillCandidates([]MatchSummary{mk("old-other", "2026-09-26T10:00:00.000Z", "other"), mk("tagged", "2026-10-03T10:00:00.000Z", "turbo")}, now, true); len(got) != 1 || got[0] != "old-other" {
+		t.Fatalf("recheck candidates = %v", got)
 	}
 
 	d, f, store := newTestDota(t, map[string]any{

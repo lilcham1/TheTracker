@@ -448,7 +448,7 @@ var liveGoalCache struct {
 // whose pace no hero benchmark describes).
 func (a *App) liveGoals(m *MatchState, role *LiveRole) *GoalSet {
 	coach := a.Store.LoadPrefs().Coach
-	if coach.DotaMode == "own" || m == nil || m.HeroName == nil || *m.HeroName == "" || m.GameType == "turbo" {
+	if coach.DotaMode == "own" || m == nil || m.HeroName == nil || *m.HeroName == "" || m.GameType == "turbo" || m.GameType == "event" {
 		return nil
 	}
 	r := "core"

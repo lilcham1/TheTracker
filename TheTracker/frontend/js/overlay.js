@@ -354,6 +354,8 @@ function draw() {
   if (!liveMatch || !lastClock) return paint("");
   const ahead = Math.min(1, (performance.now() - lastClock.at) / 1000);
   const clock = lastClock.value + ahead;
+  // An event match (Dota's co-op modes) has none of these timings.
+  if (liveMatch.gameType === "event") return paint("");
   paint(frame(clock, liveMatch.gameType, goalCheckHtml(liveGoals, clock)));
 }
 

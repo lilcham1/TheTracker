@@ -262,7 +262,8 @@ func (a *App) overlayWatcher() {
 	for {
 		time.Sleep(2 * time.Second)
 		a.Tracker.ExpireRestored()
-		live := a.Tracker.IsLive()
+		// An event match (a co-op mode on its own map) has no runes or camps.
+		live := a.Tracker.IsLive() && a.Tracker.LiveGameType() != "event"
 		if live == wasLive {
 			continue
 		}

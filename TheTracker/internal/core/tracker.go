@@ -130,6 +130,31 @@ func (t *Tracker) InMatch() bool {
 }
 
 // IsLive reports whether a match is running right now; it drives the overlay.
+// LiveGameType is the running match's type, "" with none.
+func (t *Tracker) LiveGameType() string {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	if t.current == nil {
+		return ""
+	}
+	return t.current.GameType
+}
+
+// eventMap says a payload comes from one of Valve's event modes: those run
+// as a custom game on their own map, where a normal match is on "start".
+func eventMap(gmap jsonMap) (bool, string) {
+	custom, _ := getStr(gmap, "customgamename")
+	name, _ := getStr(gmap, "name")
+	if custom != "" {
+		return true, custom
+	}
+	switch name {
+	case "", "start", "dota", "hero_demo_main":
+		return false, name
+	}
+	return true, name
+}
+
 func (t *Tracker) IsLive() bool {
 	t.mu.Lock()
 	defer t.mu.Unlock()
@@ -469,6 +494,10 @@ func (t *Tracker) handleLocked(body jsonMap) (saved *pendingSave) {
 		note := ""
 		if simulated {
 			note = " (simulated, will not be saved)"
+		}
+		if ev, name := eventMap(gmap); ev {
+			t.current.GameType = "event"
+			note += " (event mode, map " + name + ")"
 		}
 		t.logf("New match detected: %s%s", matchID, note)
 	}

@@ -446,6 +446,9 @@ func (c *Cloud) runJob(job syncJob) (int, error) {
 	username := c.store.LoadProfile().Username
 	pushed := 0
 	for _, m := range job.matches {
+		if m.GameType == "event" {
+			continue
+		}
 		if _, err := c.call("mutation", "matches:upsert", matchArgs(device, username, m), token); err != nil {
 			return pushed, err
 		}

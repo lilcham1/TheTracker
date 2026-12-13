@@ -68,7 +68,7 @@ func heroRoleHint(hero string, history []MatchSummary, meta *DotaMeta) roleHint 
 	games, support := 0, 0
 	for _, h := range history {
 		// Turbo farms faster, so its last hits would read as a core's.
-		if h.HeroName == nil || *h.HeroName != hero || h.GameType == "turbo" {
+		if h.HeroName == nil || *h.HeroName != hero || h.GameType == "turbo" || h.GameType == "event" {
 			continue
 		}
 		if cp := h.Checkpoints[10]; cp != nil {

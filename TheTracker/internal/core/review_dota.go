@@ -140,7 +140,7 @@ func (a *App) DotaReview(matchID uint64) (MatchReview, error) {
 			return MatchReview{}, err
 		}
 		for _, m := range h.Matches {
-			if !m.Abandoned {
+			if !m.Abandoned && m.ModeKey != "event" {
 				matchID = m.MatchID
 				break
 			}
@@ -369,7 +369,7 @@ func (a *App) DotaWorkOn() (WorkOn, error) {
 	}
 	var ids []uint64
 	for _, m := range h.Matches {
-		if !m.Abandoned && len(ids) < 10 {
+		if !m.Abandoned && m.ModeKey != "event" && len(ids) < 10 {
 			ids = append(ids, m.MatchID)
 		}
 	}

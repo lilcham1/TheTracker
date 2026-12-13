@@ -7,7 +7,10 @@ import "sort"
 
 var CheckpointMinutes = []int{5, 10, 15, 20, 25}
 
-var GameTypes = []string{"ranked", "all_pick", "turbo", "other"}
+// "event" is Valve's event modes (game mode 19), such as Dark Carnival's
+// Midway of Madness co-op: not Dota as it's normally played, so it is kept
+// apart from every comparison and gets no overlay.
+var GameTypes = []string{"ranked", "all_pick", "turbo", "event", "other"}
 
 func IsGameType(t string) bool {
 	for _, g := range GameTypes {
@@ -26,6 +29,8 @@ func GameTypeLabel(t string) string {
 		return "All Pick"
 	case "turbo":
 		return "Turbo"
+	case "event":
+		return "Event"
 	case "other":
 		return "Other"
 	}

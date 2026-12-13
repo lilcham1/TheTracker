@@ -113,6 +113,8 @@ func (d *Dota) HeroList() []DotaHero {
 // decided first: ranked Turbo exists, and it plays like Turbo.
 func Classify(gameMode, lobbyType int) string {
 	switch {
+	case gameMode == 19:
+		return "event"
 	case gameMode == 23:
 		return "turbo"
 	case lobbyType == 7:
@@ -126,7 +128,7 @@ func Classify(gameMode, lobbyType int) string {
 var modeKeys = map[int]string{
 	1: "all_pick", 22: "all_pick", 2: "captains_mode", 3: "random_draft", 4: "single_draft",
 	5: "all_random", 12: "least_played", 16: "captains_draft", 17: "balanced_draft",
-	18: "ability_draft", 20: "ardm", 21: "1v1_mid", 23: "turbo", 24: "mutation",
+	18: "ability_draft", 19: "event", 20: "ardm", 21: "1v1_mid", 23: "turbo", 24: "mutation",
 }
 
 var modeNames = map[int]string{
@@ -783,20 +785,30 @@ func (d *Dota) PopularBuilds(heroID int) ([]PopularBuild, error) {
 // nothing.
 const backfillWindow = 48 * time.Hour
 
-func backfillCandidates(history []MatchSummary, now time.Time) []string {
+// With others set, "other" matches of the last 30 days are included too:
+// once, after Event became a type, so earlier event matches get it.
+func backfillCandidates(history []MatchSummary, now time.Time, others bool) []string {
 	var out []string
 	for _, m := range history {
-		if m.GameType != "unspecified" {
+		window := backfillWindow
+		switch {
+		case m.GameType == "unspecified":
+		case m.GameType == "other" && others:
+			window = 30 * 24 * time.Hour
+		default:
 			continue
 		}
 		at, err := time.Parse(time.RFC3339, m.Date)
-		if err != nil || now.Sub(at) >= backfillWindow {
+		if err != nil || now.Sub(at) >= window {
 			continue
 		}
 		out = append(out, m.MatchID)
 	}
 	return out
 }
+
+// eventCheckFile marks the one-time recheck of "other" matches as done.
+const eventCheckFile = "event_types_checked.json"
 
 // BackfillGameTypes fills in the game type of locally tracked matches still
 // marked "unspecified" — GSI never says which mode a match is — and returns
@@ -806,15 +818,20 @@ func (d *Dota) BackfillGameTypes() ([]MatchSummary, error) {
 	if err != nil {
 		return nil, nil
 	}
-	candidates := backfillCandidates(d.store.LoadHistory(), time.Now())
+	var checked bool
+	d.store.readJSON(eventCheckFile, &checked)
+	candidates := backfillCandidates(d.store.LoadHistory(), time.Now(), !checked)
 	if len(candidates) == 0 {
 		return nil, nil
 	}
 
 	var rows []jsonMap
-	path := fmt.Sprintf("/players/%d/matches?limit=50&significant=0&project=game_mode&project=lobby_type", account)
+	path := fmt.Sprintf("/players/%d/matches?limit=100&significant=0&project=game_mode&project=lobby_type", account)
 	if err := d.api.get(path, &rows); err != nil {
 		return nil, err
+	}
+	if !checked {
+		_ = d.store.writeJSON(eventCheckFile, true)
 	}
 	types := map[string]string{}
 	for _, r := range rows {
@@ -832,7 +849,9 @@ func (d *Dota) BackfillGameTypes() ([]MatchSummary, error) {
 		for i := range h {
 			// Re-checked under the lock: the player may have tagged it by
 			// hand since the candidates were listed.
-			if t, ok := types[h[i].MatchID]; ok && want[h[i].MatchID] && h[i].GameType == "unspecified" {
+			// An "other" match changes only if it turns out to be an event.
+			t, ok := types[h[i].MatchID]
+			if ok && want[h[i].MatchID] && (h[i].GameType == "unspecified" || h[i].GameType == "other" && t == "event") {
 				h[i].GameType = t
 				resolved = append(resolved, h[i])
 			}

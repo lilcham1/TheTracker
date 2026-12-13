@@ -148,6 +148,7 @@ function localKind(gameType) {
     case "all_pick":
     case "unranked": return { modeKey: "all_pick", modeName: "All Pick", ranked: false };
     case "ranked": return { modeKey: null, modeName: null, ranked: true };
+    case "event": return { modeKey: "event", modeName: "Event", ranked: false };
     case "other": return { modeKey: null, modeName: null, ranked: false };
     default: return { modeKey: null, modeName: null, ranked: null };
   }

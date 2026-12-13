@@ -144,6 +144,7 @@ const GAME_TYPES = [
   { id: "ranked", label: "Ranked" },
   { id: "all_pick", label: "All Pick" },
   { id: "turbo", label: "Turbo" },
+  { id: "event", label: "Event" },
   { id: "other", label: "Other" },
 ];
 
