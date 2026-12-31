@@ -323,7 +323,7 @@ func (a *App) Live(withLog bool) LiveView {
 		v.Goals = EvaluateGoals(g, &snap)
 		v.Role = a.liveRole(m)
 		v.RoleGoals = a.liveGoals(m, v.Role)
-		v.NextItem = nextKeyItem(m)
+		v.NextItem = nextKeyItem(m, v.Role)
 	} else if m != nil && m.Summary != nil {
 		v.Goals = EvaluateGoals(a.Store.LoadPrefs().Goals, m.Summary)
 	}

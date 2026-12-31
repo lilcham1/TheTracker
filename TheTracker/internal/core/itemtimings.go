@@ -64,9 +64,9 @@ func normalTimings(gameType string) bool {
 }
 
 // nextKeyItem is the hero's first key item after the last one owned, or nil:
-// also once keyItemsUntil has passed.
-func nextKeyItem(m *MatchState) *ItemTiming {
-	if m.HeroName == nil || !normalTimings(m.GameType) || m.LastClockTime > keyItemsUntil {
+// also for a support, and once keyItemsUntil has passed.
+func nextKeyItem(m *MatchState, role *LiveRole) *ItemTiming {
+	if m.HeroName == nil || !role.knownCore() || !normalTimings(m.GameType) || m.LastClockTime > keyItemsUntil {
 		return nil
 	}
 	var next *ItemTiming

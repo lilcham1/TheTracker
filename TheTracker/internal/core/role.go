@@ -36,6 +36,10 @@ var roleLastHits = map[int][2]int64{
 	10: {20, 40},
 }
 
+// knownCore reports whether something says the player is on core, rather
+// than core being assumed for want of any sign.
+func (r *LiveRole) knownCore() bool { return r.Role == "core" && r.Why != "default" }
+
 type roleHint struct{ role, why string }
 
 func guessRole(m *MatchState, hint roleHint) LiveRole {

@@ -10,13 +10,15 @@ func itemsPayload(hero string, items jsonMap) jsonMap {
 	return p
 }
 
-// nextItem is the item the live view names after the given payloads, or "".
+// nextItem is the item the live view names after the given payloads for a
+// player on core, or "".
 func nextItem(t *testing.T, gameType string, payloads ...jsonMap) string {
 	t.Helper()
 	a := newTestApp(t)
 	for _, p := range payloads {
 		a.Tracker.HandleUpdate(p)
 	}
+	a.Tracker.SetRole("core")
 	if gameType != "" {
 		a.Tracker.SetGameType(gameType)
 	}
@@ -29,6 +31,7 @@ func nextItem(t *testing.T, gameType string, payloads ...jsonMap) string {
 func TestTheNextKeyItemCarriesItsTime(t *testing.T) {
 	a := newTestApp(t)
 	a.Tracker.HandleUpdate(itemsPayload("juggernaut", jsonMap{}))
+	a.Tracker.SetRole("core")
 	k := a.Live(false).NextItem
 	if k == nil || k.Item != "bfury" || k.At != 14*60 {
 		t.Fatalf("next item for Juggernaut: %+v", k)
@@ -100,5 +103,29 @@ func TestKeyItemsStopAfter25Minutes(t *testing.T) {
 	}
 	if got := nextItem(t, "", at(25*60+1)); got != "" {
 		t.Errorf("at 25:01: next item %q, want none", got)
+	}
+}
+
+func TestKeyItemsAreOnlyForCores(t *testing.T) {
+	for _, c := range []struct {
+		name, position string
+		lastHits       float64
+		want           bool
+	}{
+		{"usually a core", "offlane", 12, true},
+		{"usually a support", "support", 12, false},
+		{"usually a support, farming as a core", "support", 30, true},
+		{"usually a core, farming as a support", "offlane", 4, false},
+		{"nothing says yet", "", 12, false},
+	} {
+		a := newTestApp(t)
+		a.Store.WriteCache("od_meta", DotaMeta{Heroes: []MetaHero{{Slug: "earthshaker", Position: c.position}}})
+		p := itemsPayload("earthshaker", jsonMap{})
+		p["map"].(jsonMap)["clock_time"] = 301.0
+		p["player"].(jsonMap)["last_hits"] = c.lastHits
+		a.Tracker.HandleUpdate(p)
+		if v := a.Live(false); (v.NextItem != nil) != c.want {
+			t.Errorf("%s (role %+v): shown %v, want %v", c.name, *v.Role, v.NextItem != nil, c.want)
+		}
 	}
 }
