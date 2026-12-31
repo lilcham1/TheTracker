@@ -26,11 +26,11 @@ func nextItem(t *testing.T, gameType string, payloads ...jsonMap) string {
 	return ""
 }
 
-func TestTheNextKeyItemCarriesItsNameAndTime(t *testing.T) {
+func TestTheNextKeyItemCarriesItsTime(t *testing.T) {
 	a := newTestApp(t)
 	a.Tracker.HandleUpdate(itemsPayload("juggernaut", jsonMap{}))
 	k := a.Live(false).NextItem
-	if k == nil || k.Item != "bfury" || k.Label != "Battle Fury" || k.At != 14*60 {
+	if k == nil || k.Item != "bfury" || k.At != 14*60 {
 		t.Fatalf("next item for Juggernaut: %+v", k)
 	}
 }
@@ -81,7 +81,7 @@ func TestKeyItemsAreOnlyForNormalTimings(t *testing.T) {
 func TestTheKeyItemSwitchIsOnForOlderSettings(t *testing.T) {
 	p, err := parsePrefs([]byte(`{"overlay":{"dota":{"runes":false}}}`))
 	if err != nil || !p.Overlay.Dota.KeyItem {
-		t.Fatalf("the key item line should default on: %+v (%v)", p.Overlay.Dota, err)
+		t.Fatalf("the key item should default on: %+v (%v)", p.Overlay.Dota, err)
 	}
 	p, _ = parsePrefs([]byte(`{"overlay":{"dota":{"keyItem":false}}}`))
 	if p.Overlay.Dota.KeyItem {

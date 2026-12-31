@@ -7,9 +7,8 @@ import "strings"
 
 // ItemTiming is an item and the game clock it is expected by.
 type ItemTiming struct {
-	Item  string  `json:"item"`
-	Label string  `json:"label"`
-	At    float64 `json:"at"` // seconds
+	Item string  `json:"item"`
+	At   float64 `json:"at"` // seconds
 }
 
 // keyItemTimings holds only heroes who finish the item in most games and win
@@ -51,7 +50,7 @@ var keyItemTimings = map[string][]ItemTiming{
 }
 
 func timing(item string, minutes float64) ItemTiming {
-	return ItemTiming{Item: item, Label: itemLabel(item), At: minutes * 60}
+	return ItemTiming{Item: item, At: minutes * 60}
 }
 
 // keyItemsUntil is the game clock, in seconds, after which key items are no

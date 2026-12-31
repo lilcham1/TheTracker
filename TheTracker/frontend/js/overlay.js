@@ -2,9 +2,9 @@
 //
 // It draws countdowns in the seconds before an event the player chose to be
 // reminded of, a brief "Now" when it happens, and, if switched on, one quiet
-// line naming the next two events. For heroes with a key item, another line
-// names it and when it's expected, until it's owned. Everything shown comes
-// from the match clock and the player's own items; nothing reveals an
+// line naming the next two events. For heroes with a key item, its
+// picture carries the time it's expected, until it's owned. Everything shown
+// comes from the match clock and the player's own items; nothing reveals an
 // opponent's state.
 //
 // Timings checked against Valve's patch notes up to 7.41f:
@@ -232,12 +232,11 @@ function nextUpHtml(list) {
   return `<div class="next">${list.map((e) => `<span${flash(e)} style="--c:${KINDS[e.kind].color}"><i></i>${KINDS[e.kind].short} <b>${mmss(e.secs)}</b></span>`).join("")}</div>`;
 }
 
-/// The hero's next key item with its expected time, marked late once that
-/// has passed. The app drops it when the item is owned.
+/// The hero's next key item: its picture with the expected time inside, red
+/// once that has passed. The app drops it when the item is owned.
 function nextItemHtml(item, clock) {
   if (!item || (settings.dota || {}).keyItem === false) return "";
-  const late = clock > item.at;
-  return `<div class="next"><span${late ? ' class="late"' : ""} style="--c:${late ? "#ff6b6b" : "#f0b54a"}"><i></i>${escHtml(item.label)} <b>${mmss(item.at)}</b>${late ? " late" : ""}</span></div>`;
+  return `<div class="keyitem${clock > item.at ? " late" : ""}"><img src="${VALVE_ITEMS}${item.item}.png" alt=""><b>${mmss(item.at)}</b></div>`;
 }
 
 /// Everything drawn for a clock reading (fractional seconds allowed).
@@ -245,17 +244,17 @@ function nextItemHtml(item, clock) {
 // not any are showing, so nothing below it moves when they come and go.
 const MAX_RINGS = 4;
 
-/// The overlay's fixed places: the "next up" line, the next key item (no
-/// room kept without one), the rings, and one message (why you died, or a
-/// goal check).
-function slotsHtml(next, item, rings, message) {
-  return `<div class="slot slot-next${settings.nextUp ? "" : " off"}">${next}</div><div class="slot slot-item">${item}</div><div class="slot slot-rings">${rings}</div><div class="slot slot-msg">${message || ""}</div>`;
+/// The overlay's fixed places: the "next up" line, the rings, the next key
+/// item (no room kept without one), and one message (why you died, or a goal
+/// check).
+function slotsHtml(next, rings, item, message) {
+  return `<div class="slot slot-next${settings.nextUp ? "" : " off"}">${next}</div><div class="slot slot-rings">${rings}</div><div class="slot slot-item">${item}</div><div class="slot slot-msg">${message || ""}</div>`;
 }
 
 function frame(clock, gameType, message = "", item = null) {
   const whole = Math.floor(clock);
   const shown = upcoming(whole, gameType).slice(0, MAX_RINGS);
-  return slotsHtml(settings.nextUp ? nextUpHtml(nextUp(whole, gameType, shown)) : "", nextItemHtml(item, whole), ringsHtml(shown, clock - whole), message);
+  return slotsHtml(settings.nextUp ? nextUpHtml(nextUp(whole, gameType, shown)) : "", ringsHtml(shown, clock - whole), nextItemHtml(item, whole), message);
 }
 
 const escHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" })[c]);
@@ -383,7 +382,7 @@ function paintPreview() {
     { kind: "stack", secs: 5, lead: STACK_LEAD, at: 472 },
   ];
   const next = [{ kind: "lotus", secs: 15 }, { kind: "wisdom", secs: 362 }];
-  paint(slotsHtml(settings.nextUp ? nextUpHtml(next) : "", nextItemHtml({ label: "Battle Fury", at: 840 }, 480), ringsHtml(sample, 0.4), ""));
+  paint(slotsHtml(settings.nextUp ? nextUpHtml(next) : "", ringsHtml(sample, 0.4), nextItemHtml({ item: "bfury", at: 840 }, 480), ""));
 }
 
 async function loadSettings() {

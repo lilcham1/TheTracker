@@ -21,8 +21,9 @@ game's pages in a row under them and a running match shown at its end.
   while Dota is in front. Each reminder flashes in its colour as it counts
   down, and the "next up" line lights up in its last 20 seconds (Settings,
   Dota 2, Look can switch the flashing off). On heroes that need an item on
-  time (Battle Fury, Aghanim's Scepter, Radiance, Blink, Manta) it names the
-  next one and when pros finish it, in red once that has passed, up to 25:00.
+  time (Battle Fury, Aghanim's Scepter, Radiance, Blink, Manta) it shows the
+  next one's picture with the time pros finish it, in red once that has
+  passed, up to 25:00.
 - **Match review** – each match read from OpenDota: laning against hero
   benchmarks, every death with the fight it was part of and where it happened,
   time dead, fight participation, vision and the farm race against your lane
