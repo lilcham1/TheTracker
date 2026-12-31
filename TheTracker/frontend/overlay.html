@@ -7,8 +7,8 @@
     html, body { margin: 0; background: transparent; overflow: hidden; user-select: none; }
     body { font-family: Bahnschrift, "Segoe UI", sans-serif; color: #f2f4f7; }
     #chips { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 6px; transform-origin: top left; }
-    /* Three fixed places: "next up", the rings (their row's height kept
-       even when empty), then one message. In a bottom corner the order
+    /* Fixed places: "next up", the next key item, the rings (their row's
+       height kept even when empty), then one message. In a bottom corner the order
        flips so "next up" stays at the screen's edge. */
     body.bottom #chips { flex-direction: column-reverse; }
     .slot { display: flex; flex-direction: column; align-items: inherit; }
@@ -16,6 +16,7 @@
     .slot-next.off { display: none; }
     .slot-rings { min-height: 76px; }
     body.compact .slot-rings { min-height: 56px; }
+    .slot-item:empty { display: none; }
     .slot-msg:empty, .slot-next:empty { visibility: hidden; }
     body.preview .slot-rings { min-height: 0; }
     body.right #chips { align-items: flex-end; transform-origin: top right; }
@@ -101,6 +102,8 @@
       from { background: transparent; box-shadow: none; }
       to { background: color-mix(in srgb, var(--c) 32%, transparent); box-shadow: 0 0 0 2px var(--c), 0 0 14px 2px color-mix(in srgb, var(--c) 55%, transparent); color: #fff; }
     }
+    /* A key item past its time stays lit until it's bought. */
+    .next span.late { background: color-mix(in srgb, var(--c) 28%, transparent); color: #fff; }
     .next b { font-weight: 600; color: #f2f4f7; font-variant-numeric: tabular-nums; }
 
     @media (prefers-reduced-motion: reduce) { .ring.is-now .dial { animation: none; } }

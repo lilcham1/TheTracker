@@ -2,9 +2,10 @@
 //
 // It draws countdowns in the seconds before an event the player chose to be
 // reminded of, a brief "Now" when it happens, and, if switched on, one quiet
-// line naming the next two events. Everything shown is arithmetic on the
-// match clock the player can already see; nothing is read from the game and
-// nothing reveals an opponent's state.
+// line naming the next two events. For heroes with a key item, another line
+// names it and when it's expected, until it's owned. Everything shown comes
+// from the match clock and the player's own items; nothing reveals an
+// opponent's state.
 //
 // Timings checked against Valve's patch notes up to 7.41f:
 //   bounty — 0:00, then every 4 minutes (4 since 7.38)
@@ -231,21 +232,30 @@ function nextUpHtml(list) {
   return `<div class="next">${list.map((e) => `<span${flash(e)} style="--c:${KINDS[e.kind].color}"><i></i>${KINDS[e.kind].short} <b>${mmss(e.secs)}</b></span>`).join("")}</div>`;
 }
 
+/// The hero's next key item with its expected time, marked late once that
+/// has passed. The app drops it when the item is owned.
+function nextItemHtml(item, clock) {
+  if (!item || (settings.dota || {}).keyItem === false) return "";
+  const late = clock > item.at;
+  return `<div class="next"><span${late ? ' class="late"' : ""} style="--c:${late ? "#ff6b6b" : "#f0b54a"}"><i></i>${escHtml(item.label)} <b>${mmss(item.at)}</b>${late ? " late" : ""}</span></div>`;
+}
+
 /// Everything drawn for a clock reading (fractional seconds allowed).
 // At most this many rings, in one row: the row's height is kept whether or
 // not any are showing, so nothing below it moves when they come and go.
 const MAX_RINGS = 4;
 
-/// The overlay's three fixed places: the "next up" line, the rings, and
-/// one message (why you died, or a goal check).
-function slotsHtml(next, rings, message) {
-  return `<div class="slot slot-next${settings.nextUp ? "" : " off"}">${next}</div><div class="slot slot-rings">${rings}</div><div class="slot slot-msg">${message || ""}</div>`;
+/// The overlay's fixed places: the "next up" line, the next key item (no
+/// room kept without one), the rings, and one message (why you died, or a
+/// goal check).
+function slotsHtml(next, item, rings, message) {
+  return `<div class="slot slot-next${settings.nextUp ? "" : " off"}">${next}</div><div class="slot slot-item">${item}</div><div class="slot slot-rings">${rings}</div><div class="slot slot-msg">${message || ""}</div>`;
 }
 
-function frame(clock, gameType, message = "") {
+function frame(clock, gameType, message = "", item = null) {
   const whole = Math.floor(clock);
   const shown = upcoming(whole, gameType).slice(0, MAX_RINGS);
-  return slotsHtml(settings.nextUp ? nextUpHtml(nextUp(whole, gameType, shown)) : "", ringsHtml(shown, clock - whole), message);
+  return slotsHtml(settings.nextUp ? nextUpHtml(nextUp(whole, gameType, shown)) : "", nextItemHtml(item, whole), ringsHtml(shown, clock - whole), message);
 }
 
 const escHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" })[c]);
@@ -325,6 +335,8 @@ let lastClock = null;
 let liveMatch = null;
 // The goals for the match (from the app), and the analyzer settings.
 let liveGoals = null;
+// The hero's next key item (from the app), or null.
+let liveItem = null;
 let coach = { goalCheck: true };
 
 async function poll() {
@@ -339,6 +351,7 @@ async function poll() {
       lastClock = null;
     } else {
       liveGoals = live.roleGoals || null;
+      liveItem = live.nextItem || null;
       liveMatch = m;
       liveRole = live.role ? live.role.role : null;
       if (!lastClock || lastClock.value !== m.lastClockTime) lastClock = { value: m.lastClockTime, at: performance.now() };
@@ -356,7 +369,7 @@ function draw() {
   const clock = lastClock.value + ahead;
   // An event match (Dota's co-op modes) has none of these timings.
   if (liveMatch.gameType === "event") return paint("");
-  paint(frame(clock, liveMatch.gameType, goalCheckHtml(liveGoals, clock)));
+  paint(frame(clock, liveMatch.gameType, goalCheckHtml(liveGoals, clock), liveItem));
 }
 
 // ?preview draws a fixed sample instead of following the match: Settings
@@ -370,7 +383,7 @@ function paintPreview() {
     { kind: "stack", secs: 5, lead: STACK_LEAD, at: 472 },
   ];
   const next = [{ kind: "lotus", secs: 15 }, { kind: "wisdom", secs: 362 }];
-  paint(slotsHtml(settings.nextUp ? nextUpHtml(next) : "", ringsHtml(sample, 0.4), ""));
+  paint(slotsHtml(settings.nextUp ? nextUpHtml(next) : "", nextItemHtml({ label: "Battle Fury", at: 840 }, 480), ringsHtml(sample, 0.4), ""));
 }
 
 async function loadSettings() {
@@ -398,4 +411,4 @@ if (typeof document !== "undefined") {
     setInterval(() => liveMatch && draw(), 250);
   }
 }
-if (typeof module !== "undefined") module.exports = { upcoming, nextUp, schedule, untilNext, sinceLast, chipHtml, labelFor, artFor, frame, goalCheckHtml, KINDS, setSettings: (s) => (settings = s), setRole: (r) => (liveRole = r) };
+if (typeof module !== "undefined") module.exports = { upcoming, nextUp, schedule, untilNext, sinceLast, chipHtml, labelFor, artFor, frame, goalCheckHtml, nextItemHtml, KINDS, setSettings: (s) => (settings = s), setRole: (r) => (liveRole = r) };

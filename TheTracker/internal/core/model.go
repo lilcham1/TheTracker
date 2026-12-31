@@ -156,6 +156,10 @@ type MatchState struct {
 	// The player's state on the last report while alive, for explaining a
 	// death. Not shown or saved.
 	lastAlive *aliveSnapshot
+	// What lies in the stash, and whether the hero has the Scepter upgrade,
+	// carried or consumed (see itemtimings.go). Replaced on every report.
+	stash          map[string]bool
+	scepterUpgrade bool
 	// Wards or a Blood Grenade were bought before 5:00 (see role.go). Kept
 	// once seen: wards are placed, so the item itself goes.
 	SupportItems bool `json:"supportItems"`

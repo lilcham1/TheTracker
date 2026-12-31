@@ -116,7 +116,7 @@ const minSessionsForInsights = 3
 
 var itemLabels = map[string]string{
 	"black_king_bar": "Black King Bar", "blink": "Blink Dagger", "ultimate_scepter": "Aghanim's Scepter",
-	"power_treads": "Power Treads", "phase_boots": "Phase Boots", "manta": "Manta Style",
+	"bfury": "Battle Fury", "power_treads": "Power Treads", "phase_boots": "Phase Boots", "manta": "Manta Style",
 	"greater_crit": "Daedalus", "sphere": "Linken's Sphere", "sheepstick": "Scythe of Vyse",
 	"aghanims_shard": "Aghanim's Shard", "arcane_boots": "Arcane Boots", "travel_boots": "Boots of Travel",
 }

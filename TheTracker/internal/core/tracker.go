@@ -553,6 +553,9 @@ func (t *Tracker) handleLocked(body jsonMap) (saved *pendingSave) {
 	if heroName != nil {
 		m.HeroName = heroName
 	}
+	if v, ok := getBool(hero, "aghanims_scepter"); ok {
+		m.scepterUpgrade = v
+	}
 	if v, ok := getInt(player, "kills"); ok {
 		m.Kills = v
 	}
@@ -645,6 +648,7 @@ func (t *Tracker) handleLocked(body jsonMap) (saved *pendingSave) {
 			}
 		}
 		m.OwnedItemCounts = counts
+		m.stash = stashItems(items)
 		// When each item was first owned, and what everything carried is
 		// worth (Dota's own figure is used when it sends one).
 		if m.ItemTimes == nil {

@@ -186,3 +186,17 @@ const many = ov.frame(t(6, 1), undefined, "");
 assert.ok((many.match(/class="ring /g) || []).length <= 4, "at most four rings");
 ov.setSettings(base);
 console.log("goal check and layout ok");
+
+// ---------- The next key item ----------
+ov.setSettings(base);
+const bf = { item: "bfury", label: "Battle Fury", at: t(14) };
+assert.ok(ov.nextItemHtml(bf, t(10)).includes("Battle Fury <b>14:00</b>"), "named with its time");
+assert.ok(!ov.nextItemHtml(bf, t(14)).includes("late"), "not late at its time");
+assert.ok(/class="late".*Battle Fury <b>14:00<\/b> late/.test(ov.nextItemHtml(bf, t(14, 1))), "late once the time has passed");
+assert.strictEqual(ov.nextItemHtml(null, t(20)), "", "nothing without a key item");
+ov.setSettings({ ...base, dota: { ...base.dota, keyItem: false } });
+assert.strictEqual(ov.nextItemHtml(bf, t(10)), "", "switched off in Settings");
+ov.setSettings(base);
+assert.ok(ov.frame(t(5), undefined, "", bf).includes("Battle Fury"), "drawn with \"next up\" switched off");
+assert.ok(ov.frame(t(5), undefined, "").includes('<div class="slot slot-item"></div>'), "its place is empty without one");
+console.log("key item ok");

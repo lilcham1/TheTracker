@@ -22,6 +22,8 @@ type DotaPanels struct {
 	Wisdom bool `json:"wisdom"`
 	Lotus  bool `json:"lotus"`
 	Stacks bool `json:"stacks"`
+	// The hero's next key item with its expected time (itemtimings.go).
+	KeyItem bool `json:"keyItem"`
 	// How many minutes into a game each reminder runs (stack, bounty,
 	// lotus, power, wisdom); 0 is the whole game. Turbo halves them.
 	Until map[string]int `json:"until"`
@@ -192,7 +194,7 @@ func defaultOverlay() OverlaySettings {
 	return OverlaySettings{
 		Opacity: 0.85, Scale: 1.0, LeadSeconds: 5, Corner: "top-left",
 		ClickThrough: true, Auto: true, Flash: true,
-		Dota: DotaPanels{Runes: true, Bounty: true, Water: true, Power: true, Wisdom: true, Lotus: true, Stacks: true, Until: defaultUntil(), LotusLate: true},
+		Dota: DotaPanels{Runes: true, Bounty: true, Water: true, Power: true, Wisdom: true, Lotus: true, Stacks: true, KeyItem: true, Until: defaultUntil(), LotusLate: true},
 	}
 }
 

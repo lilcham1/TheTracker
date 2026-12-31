@@ -308,6 +308,8 @@ type LiveView struct {
 	Role *LiveRole `json:"role,omitempty"`
 	// Goals for the role and hero, with progress (goals.go).
 	RoleGoals *GoalSet `json:"roleGoals,omitempty"`
+	// The hero's next key item and when it is expected (itemtimings.go).
+	NextItem *ItemTiming `json:"nextItem,omitempty"`
 }
 
 func (a *App) Live(withLog bool) LiveView {
@@ -321,6 +323,7 @@ func (a *App) Live(withLog bool) LiveView {
 		v.Goals = EvaluateGoals(g, &snap)
 		v.Role = a.liveRole(m)
 		v.RoleGoals = a.liveGoals(m, v.Role)
+		v.NextItem = nextKeyItem(m)
 	} else if m != nil && m.Summary != nil {
 		v.Goals = EvaluateGoals(a.Store.LoadPrefs().Goals, m.Summary)
 	}
