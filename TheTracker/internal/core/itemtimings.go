@@ -54,15 +54,20 @@ func timing(item string, minutes float64) ItemTiming {
 	return ItemTiming{Item: item, Label: itemLabel(item), At: minutes * 60}
 }
 
+// keyItemsUntil is the game clock, in seconds, after which key items are no
+// longer shown, late or not.
+const keyItemsUntil = 25 * 60.0
+
 // normalTimings says whether items come at their usual times in a type of
 // match. Dota doesn't report the type, so one not picked counts as normal.
 func normalTimings(gameType string) bool {
 	return gameType == "unspecified" || gameType == "ranked" || gameType == "all_pick"
 }
 
-// nextKeyItem is the hero's first key item after the last one owned, or nil.
+// nextKeyItem is the hero's first key item after the last one owned, or nil:
+// also once keyItemsUntil has passed.
 func nextKeyItem(m *MatchState) *ItemTiming {
-	if m.HeroName == nil || !normalTimings(m.GameType) {
+	if m.HeroName == nil || !normalTimings(m.GameType) || m.LastClockTime > keyItemsUntil {
 		return nil
 	}
 	var next *ItemTiming

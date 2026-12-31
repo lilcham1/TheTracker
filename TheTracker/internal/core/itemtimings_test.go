@@ -88,3 +88,17 @@ func TestTheKeyItemSwitchIsOnForOlderSettings(t *testing.T) {
 		t.Fatal("switched off should stay off")
 	}
 }
+
+func TestKeyItemsStopAfter25Minutes(t *testing.T) {
+	at := func(clock float64) jsonMap {
+		p := itemsPayload("antimage", jsonMap{})
+		p["map"].(jsonMap)["clock_time"] = clock
+		return p
+	}
+	if got := nextItem(t, "", at(24*60+59)); got != "bfury" {
+		t.Errorf("at 24:59: next item %q, want the late Battle Fury", got)
+	}
+	if got := nextItem(t, "", at(25*60+1)); got != "" {
+		t.Errorf("at 25:01: next item %q, want none", got)
+	}
+}

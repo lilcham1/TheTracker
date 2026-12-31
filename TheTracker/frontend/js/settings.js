@@ -222,7 +222,7 @@ function overlayHtml() {
       <label class="field"><span>Warn me <b id="ovLeadVal">${o.leadSeconds} s</b> before runes and lotuses</span>
         <input type="range" id="ovLead" min="3" max="30" step="1" value="${o.leadSeconds}" data-input="ov-range" data-unit="s" data-change="ov-save" data-key="leadSeconds" /></label>
       <p class="hint">Since patch 7.41 a shrine or lotus pool fills more slowly while an enemy stands in it, so those can come a little later than shown. In Turbo the lotus is taken as twice as fast.</p>
-      <p class="hint">Key item times are the usual ones in professional matches, from OpenDota. The line turns red once the time has passed and goes when you own the item. Dota doesn't say when a match is Turbo: pick the match type on Overview and the line is hidden there.</p>
+      <p class="hint">Key item times are the usual ones in professional matches, from OpenDota. The line turns red once the time has passed and goes when you own the item, or at 25:00. Dota doesn't say when a match is Turbo: pick the match type on Overview and the line is hidden there.</p>
     </section>
     <section class="set">
       <h3>Look</h3>
